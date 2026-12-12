@@ -138,7 +138,7 @@ function ask(text,btns){
   $('ask').classList.remove('hide');
   $('askBtns').onclick=e=>{const i=e.target.closest('button')?.dataset.i;if(i==null)return;$('ask').classList.add('hide');btns[i].fn&&btns[i].fn()};
 }
-function remember(n){done.add(n);taken.add(A[n]);try{localStorage.setItem('ss-done',JSON.stringify([...done]))}catch(e){}}
+function remember(n,own){done.add(n);taken.add(A[n]);if(own)try{localStorage.setItem('ss-mine',n)}catch(e){}try{localStorage.setItem('ss-done',JSON.stringify([...done]))}catch(e){}}
 
 function startPlay(n){
   me=n;const w=$('wheel');w.style.transition='none';w.style.transform='rotate(0deg)';
@@ -149,9 +149,9 @@ function startPlay(n){
 $('names').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;
   if(done.has(n)){
-    ask(`${n} จับไปแล้วค่ะ\nถ้าเป็นคุณเองและอยากดูผลอีกครั้ง กด "ดูผลของฉัน"`,[
-      {t:'ดูผลของฉัน',fn:()=>{log(n,A[n]);ask(`${n} เป็นซานต้าของ\n${A[n]}`,[{t:'รับทราบ'}])}},
-      {t:'ไม่ใช่ฉัน',cls:'ghost'}]);
+    let mine=null;try{mine=localStorage.getItem('ss-mine')}catch(e){}
+    if(mine===n){log(n,A[n]);ask(`${n} จับไปแล้วค่ะ\n${n} เป็นซานต้าของ\n${A[n]}`,[{t:'รับทราบ'}])}
+    else ask(`${n} จับไปแล้วค่ะ\nถ้าเป็นคุณเองและลืมผล กรุณาถามผู้จัดนะคะ`,[{t:'ตกลง'}]);
     return;
   }
   startPlay(n);
@@ -171,7 +171,7 @@ function apply(d){
 $('spin').onclick=async()=>{
   if(spinning||!me)return;spinning=true;$('spin').disabled=true;$('back').disabled=true;
   const to=A[me],L=wheelNames();
-  remember(me);log(me,to);
+  remember(me,true);log(me,to);
   const n=L.length,seg=360/n,i=L.indexOf(to),jit=(Math.random()-.5)*seg*.6;
   const w=$('wheel');w.offsetWidth;w.style.transition='';w.style.transform=`rotate(${360*7-(i+.5)*seg+jit}deg)`;
   await sleep(matchMedia('(prefers-reduced-motion:reduce)').matches?50:5700);
