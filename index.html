@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Secret Santa คุณครู</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#a3122a;--card:#fff8ec;--ink:#2a1410;--mute:#7a5a50;--pine:#0f5132;--gold:#f2b134;--line:#ead9c0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Sarabun,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.big{font-family:Mitr,Sarabun,sans-serif;font-weight:600;line-height:1.15;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:52px;padding:10px 20px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{cursor:default;opacity:.55}
+.hide{display:none!important}
+header{color:#fff8ec;text-align:center;padding:26px 16px 8px;position:relative}
+header h1{font-size:clamp(32px,7vw,50px)}
+header p{margin:8px auto 0;max-width:30em;opacity:.92}
+.snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1.2px,transparent 1.6px),radial-gradient(#fff 1px,transparent 1.4px);background-size:46px 46px,29px 29px;background-position:0 0,13px 17px;opacity:.18}
+main{max-width:860px;margin:0 auto;padding:12px 14px 48px}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 14px 40px #0004}
+.card h2{font-size:clamp(26px,5vw,32px);margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 16px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.names button{background:var(--pine);color:#fff;font-family:Mitr,sans-serif;font-weight:500;font-size:20px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;min-height:72px}
+.names button small{font-family:Sarabun;font-size:14px;font-weight:400;opacity:.85}
+.names button.done{background:var(--line);color:var(--mute)}
+#play{text-align:center}
+#play .big{font-size:clamp(28px,6vw,38px)}
+#play .big b{color:var(--bg)}
+.wheelbox{position:relative;width:min(420px,88vw);aspect-ratio:1;margin:20px auto}
+#wheel{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 8px var(--gold),0 10px 30px #0005;transition:transform 5.5s cubic-bezier(.12,.75,.12,1)}
+.pointer{position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-top:38px solid var(--gold);filter:drop-shadow(0 2px 2px #0006);z-index:2}
+.hub{position:absolute;inset:33%;border-radius:50%;background:#fff8ec;border:6px solid var(--gold);box-shadow:0 4px 12px #0004;overflow:hidden}
+.hub svg{width:100%;height:100%;display:block}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.go{background:var(--gold);color:#3a1a00;font-family:Mitr;font-weight:600;font-size:22px;padding:12px 30px}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+#msg{margin:10px 0 0;color:var(--mute)}
+.modal{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:#000a;padding:16px}
+.modal .card{max-width:520px;width:100%;text-align:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+#resTxt{font-size:clamp(28px,6.5vw,40px);margin:10px 0 18px}
+#resTxt b{color:var(--bg);display:block;font-size:1.25em;margin-top:6px}
+#askTxt{margin:0 0 18px;white-space:pre-line;font-size:19px}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+footer{color:#fff8ec;opacity:.7;text-align:center;font-size:14px;margin-top:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="snow"></div><h1>🎁 Secret Santa คุณครู</h1><p>แตะชื่อตัวเอง แล้วหมุนวงล้อ ดูว่าเราจะเป็นซานต้าให้ใคร<br>เก็บเป็นความลับนะคะ 🤫</p></header>
+<main>
+<section id="pick" class="card">
+  <h2>คุณคือใคร?</h2>
+  <p class="sub">แตะชื่อของตัวเองค่ะ</p>
+  <div id="names" class="names"></div>
+</section>
+
+<section id="play" class="card hide">
+  <p class="big"><span id="meName"></span> เป็นซานต้าของ <b>…</b></p>
+  <p class="sub" id="confirmTxt"></p>
+  <div class="wheelbox">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="840" height="840"></canvas>
+    <div class="hub">
+      <svg viewBox="0 0 200 200" aria-label="ซานต้า">
+        <circle cx="100" cy="100" r="100" fill="#fff8ec"/>
+        <path d="M44 92 Q50 30 112 28 Q160 30 170 70 L176 96 Z" fill="#d62839"/>
+        <path d="M112 28 Q150 22 168 50" stroke="#b3122e" stroke-width="6" fill="none"/>
+        <circle cx="170" cy="62" r="14" fill="#fff"/>
+        <rect x="38" y="84" width="126" height="22" rx="11" fill="#fff"/>
+        <path d="M46 118 Q42 182 100 188 Q158 182 154 118 Q130 148 100 146 Q70 148 46 118 Z" fill="#fff"/>
+        <ellipse cx="100" cy="120" rx="44" ry="30" fill="#ffd9c2"/>
+        <circle cx="70" cy="126" r="9" fill="#ff9aa8"/><circle cx="130" cy="126" r="9" fill="#ff9aa8"/>
+        <path d="M76 114 Q84 106 92 114" stroke="#3a1a00" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M108 114 Q116 106 124 114" stroke="#3a1a00" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="100" cy="128" r="8" fill="#f28c8c"/>
+        <path d="M70 140 Q85 132 100 140 Q115 132 130 140 Q118 152 100 146 Q82 152 70 140 Z" fill="#fff"/>
+        <path d="M92 152 Q100 160 108 152" stroke="#c0392b" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+  <div class="row"><button id="spin" class="go">หมุนวงล้อ 🎡</button><button id="back" class="ghost">ไม่ใช่ชื่อฉัน</button></div>
+  <p id="msg"></p>
+</section>
+<footer>สุขสันต์วันคริสต์มาส 🎄 โรงเรียนภาษาไทย</footer>
+</main>
+
+<div id="result" class="modal hide"><div class="card"><div style="font-size:46px">🎉🎅🎁</div><p class="big" id="resTxt"></p><p class="sub">จำไว้นะคะ แล้วอย่าบอกใคร!</p><button id="ok" class="go">รับทราบ</button></div></div>
+<div id="ask" class="modal hide"><div class="card"><p id="askTxt"></p><div class="row" id="askBtns"></div></div></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+/* ใส่ลิงก์ Google Apps Script (Web app) ที่นี่ เพื่อบันทึกผลลง Google Sheet และเอาชื่อที่ถูกเลือกแล้วออกจากวงล้อ */
+const SHEET_URL="";
+
+const NAMES=["ครูแนน","ครูเอ๋ย","ครูเปิ้ล","ครูบ๊วย","ครูปี้","ป้าจิตร","ครูอ๊อฟ","ครูกลาง","ครูจอย","ครูหลิน","ครูNatt","ครูหนุ่ย","ครูเต๊ะ","ครูติ๊ก"];
+const D="A0+By7bSibvWldmSzeaB1syN2ebNipMQDA1Jks3qgdbbjdnKzYux0o60i8rsTE1OWo3Z982Kk9KOlIvL9I7Z95jV+FEXEhLSjqmLytaO2deY1fSTlYbQi7zN0/NXQkFMmNXlk5WR0IqPzdLyldbMjsHmgcuPEAoSFM3T6ZXX6I7A34HLpdKIhtaV/pLNzUNCWE+By6nSiJHWldKSzO6B1uON2cfNi7nSjohJSFVMgdb8jdnQzYqJ0o6li8rYjtnMWkFBUc2KtNKOjovKzI7Z9JjU65OVldCKlA9RUleO2eqY1cKTlYvQi7bN0+mV1tWOweSBy4gQHBIUzdP2ldbCjsDUgcu20oiH1pTiUE9OQ47A6YHLjtKIi9aU65LNw4HX843Z0Q8eEBDWle+Szc2B1sGN2d7Ni7rSjoCLyupMW05ajdn3zYqT0o6Ui8v1jtn7mNTrk5WCEh4WD4vK8Y7ZzZjV2JOVs9CKk83TwJXW5kxCTUOTlbbQipXN08uV1vuOweeBy4rSiJAUAUtQldbljsDOgcuU0oi61pXGks3MQ1RYT4HLqdKIkdaV0pLNxYHW3Y3Zx82KqRAaDUmSzeqB1tuN2crNipvSjoiLysGO2fdaV0FRzYq00o6Oi8rMjtnFmNX4k5WK0Iu+zdPQV0JBTJjV5ZOVkdCKj2MKBgFMW05ajdn3zYqT0o6Ui8rujtnbmNToUQESEtKOqYvK1o7Z15jVypOVq9CKjs3S+pXWw0xCTUOTlbbQipXN08s7DxUaWkFBUc2KtNKOjovKzI7Y7pjV9JOUuNCKhg9RUleO2eqY1cKTlYvQirfN09eV1tOOwOpDXw0Q0IqyzdPRldbYjsD4gcuZ0om41pXqUE9OQ47A6YHLjtKIi9aVxpLM5IHW1Y3Z7A9P";
+const COLORS=["#b3122e","#0f5132","#f2b134","#fff1dc"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const A=(()=>{const k=new TextEncoder().encode("xmas-2026-krunan"),b=Uint8Array.from(atob(D),c=>c.charCodeAt(0)).map((c,i)=>c^k[i%k.length]);return JSON.parse(new TextDecoder().decode(b))})();
+
+let done=new Set(),taken=new Set(),me=null,spinning=false;
+try{(JSON.parse(localStorage.getItem('ss-done')||'[]')).forEach(n=>{done.add(n);taken.add(A[n])})}catch(e){}
+
+function renderNames(){
+  $('names').innerHTML=NAMES.map(n=>`<button class="${done.has(n)?'done':''}" data-n="${esc(n)}">${esc(n)}<small>${done.has(n)?'จับแล้ว ✓':'แตะเพื่อเริ่ม'}</small></button>`).join('');
+}
+function wheelNames(){
+  const t=A[me];
+  let L=NAMES.filter(n=>n!==me&&(!taken.has(n)||n===t));
+  return L;
+}
+function drawWheel(list){
+  const c=$('wheel'),x=c.getContext('2d'),R=420,n=list.length,seg=2*Math.PI/n;
+  x.clearRect(0,0,840,840);
+  list.forEach((name,i)=>{
+    const a0=-Math.PI/2+i*seg,col=COLORS[(n%4===1&&i===n-1)?1:i%4];
+    x.beginPath();x.moveTo(R,R);x.arc(R,R,R,a0,a0+seg);x.closePath();x.fillStyle=col;x.fill();
+    x.strokeStyle='#ffffff88';x.lineWidth=3;x.stroke();
+    x.save();x.translate(R,R);x.rotate(a0+seg/2);x.textAlign='right';x.textBaseline='middle';
+    x.fillStyle=(col==='#f2b134'||col==='#fff1dc')?'#3a1a00':'#fff';
+    x.font=`600 ${n>10?34:n>6?40:46}px Mitr, Sarabun, sans-serif`;
+    x.fillText(name,R-26,0,R-160);x.restore();
+  });
+}
+function show(id){['pick','play'].forEach(s=>$(s).classList.toggle('hide',s!==id));scrollTo({top:0,behavior:'smooth'})}
+function ask(text,btns){
+  $('askTxt').textContent=text;
+  $('askBtns').innerHTML=btns.map((b,i)=>`<button class="${b.cls||'go'}" data-i="${i}">${esc(b.t)}</button>`).join('');
+  $('ask').classList.remove('hide');
+  $('askBtns').onclick=e=>{const i=e.target.closest('button')?.dataset.i;if(i==null)return;$('ask').classList.add('hide');btns[i].fn&&btns[i].fn()};
+}
+function remember(n){done.add(n);taken.add(A[n]);try{localStorage.setItem('ss-done',JSON.stringify([...done]))}catch(e){}}
+
+function startPlay(n){
+  me=n;const w=$('wheel');w.style.transition='none';w.style.transform='rotate(0deg)';
+  $('meName').textContent=n;$('msg').textContent='';$('spin').disabled=false;$('back').disabled=false;$('spin').textContent='หมุนวงล้อ 🎡';
+  $('confirmTxt').textContent=`ใช่ ${n} ใช่ไหมคะ? ถ้าใช่ กดหมุนวงล้อได้เลย`;
+  drawWheel(wheelNames());show('play');
+}
+$('names').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;
+  if(done.has(n)){
+    ask(`${n} จับไปแล้วค่ะ\nถ้าเป็นคุณเองและอยากดูผลอีกครั้ง กด "ดูผลของฉัน"`,[
+      {t:'ดูผลของฉัน',fn:()=>{log(n,A[n]);ask(`${n} เป็นซานต้าของ\n${A[n]}`,[{t:'รับทราบ'}])}},
+      {t:'ไม่ใช่ฉัน',cls:'ghost'}]);
+    return;
+  }
+  startPlay(n);
+};
+$('back').onclick=()=>{me=null;show('pick')};
+
+function log(santa,to){
+  if(!SHEET_URL)return Promise.resolve();
+  return fetch(SHEET_URL+'?action=log&santa='+encodeURIComponent(santa)+'&to='+encodeURIComponent(to)).then(r=>r.json()).then(apply).catch(()=>{});
+}
+function apply(d){
+  if(!d||!Array.isArray(d.done))return;
+  d.done.forEach(n=>{if(A[n]){done.add(n);taken.add(A[n])}});
+  if(!spinning)renderNames();
+}
+
+$('spin').onclick=async()=>{
+  if(spinning||!me)return;spinning=true;$('spin').disabled=true;$('back').disabled=true;
+  const to=A[me],L=wheelNames();
+  remember(me);log(me,to);
+  const n=L.length,seg=360/n,i=L.indexOf(to),jit=(Math.random()-.5)*seg*.6;
+  const w=$('wheel');w.offsetWidth;w.style.transition='';w.style.transform=`rotate(${360*7-(i+.5)*seg+jit}deg)`;
+  await sleep(matchMedia('(prefers-reduced-motion:reduce)').matches?50:5700);
+  $('resTxt').innerHTML=`${esc(me)} เป็นซานต้าของ<b>${esc(to)}</b>`;
+  $('result').classList.remove('hide');$('ok').focus();fireworks();
+};
+$('ok').onclick=()=>{$('result').classList.add('hide');spinning=false;me=null;fxOn=false;renderNames();show('pick')};
+
+let fxOn=false,parts=[],raf=0;
+function fireworks(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;fxOn=true;parts=[];let t=0;
+  const cols=['#f2b134','#ff4d6d','#7cf2a0','#ffffff','#7cc7ff','#ffd6e0'];
+  const burst=()=>{const cx=c.width*(.15+Math.random()*.7),cy=c.height*(.12+Math.random()*.4),col=cols[Math.random()*cols.length|0];
+    for(let k=0;k<70;k++){const a=Math.random()*6.283,s=2+Math.random()*5;parts.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:60+Math.random()*30,col})}};
+  const step=()=>{if(!fxOn){x.clearRect(0,0,c.width,c.height);return}
+    if(t++%22===0&&t<260)burst();
+    x.clearRect(0,0,c.width,c.height);parts=parts.filter(p=>p.l-->0);
+    for(const p of parts){p.vy+=.06;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;x.globalAlpha=Math.min(1,p.l/40);x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,2.6,0,6.283);x.fill()}
+    x.globalAlpha=1;if(t<340||parts.length)raf=requestAnimationFrame(step);else fxOn=false};
+  cancelAnimationFrame(raf);step();
+}
+
+renderNames();
+if(SHEET_URL){fetch(SHEET_URL+'?action=list').then(r=>r.json()).then(apply).catch(()=>{});setInterval(()=>{if(!spinning&&!me)fetch(SHEET_URL+'?action=list').then(r=>r.json()).then(apply).catch(()=>{})},20000)}
+}
+</script>
+</body>
+</html>
