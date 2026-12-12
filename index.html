@@ -108,7 +108,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const A=(()=>{const k=new TextEncoder().encode("xmas-2026-krunan"),b=Uint8Array.from(atob(D),c=>c.charCodeAt(0)).map((c,i)=>c^k[i%k.length]);return JSON.parse(new TextDecoder().decode(b))})();
 
 let done=new Set(),taken=new Set(),me=null,spinning=false;
-try{(JSON.parse(localStorage.getItem('ss-done')||'[]')).forEach(n=>{done.add(n);taken.add(A[n])})}catch(e){}
+try{const L=JSON.parse(localStorage.getItem('ss-done')||'[]');L.forEach(n=>{done.add(n);taken.add(A[n])});if(L.length&&!localStorage.getItem('ss-mine'))localStorage.setItem('ss-mine',L[L.length-1])}catch(e){}
 
 function renderNames(){
   $('names').innerHTML=NAMES.map(n=>`<button class="${done.has(n)?'done':''}" data-n="${esc(n)}">${esc(n)}<small>${done.has(n)?'จับแล้ว ✓':'แตะเพื่อเริ่ม'}</small></button>`).join('');
