@@ -1,5 +1,5 @@
 // Secret Santa คุณครู: บันทึกผลลง Google Sheet
-// วิธีใช้: เปิด Google Sheet ใหม่ > Extensions (ส่วนขยาย) > Apps Script > ลบโค้ดเดิม วางโค้ดนี้
+// วิธีใช้: เปิด Google Sheet "Secret Santa คุณครู – ผลจับฉลาก" > Extensions (ส่วนขยาย) > Apps Script > ลบโค้ดเดิม วางโค้ดนี้
 // แล้ว Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone
 // คัดลอกลิงก์ Web app ไปใส่ใน SHEET_URL ใน index.html
 
@@ -26,7 +26,7 @@ function doGet(e) {
 
 function getSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName('ผลจับฉลาก') || ss.insertSheet('ผลจับฉลาก');
+  var sh = ss.getSheets()[0];
   if (sh.getLastRow() === 0) {
     sh.appendRow(['เวลา', 'ซานต้า', 'ผู้รับของขวัญ', 'ครั้งที่กด']);
     sh.setFrozenRows(1);
